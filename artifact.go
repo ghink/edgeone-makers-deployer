@@ -106,6 +106,8 @@ func (d *deployer) prepare(ctx context.Context) (string, func(), error) {
 			return err
 		}
 		h.Name = name
+		// 保留原始 UTF-8 路径字节。Info-ZIP 在 C locale 下会将带 UTF-8 标记的中文解压为 #Uxxxx。
+		h.NonUTF8 = true
 		h.Method = zip.Deflate
 		if d.o.Compression == 0 {
 			h.Method = zip.Store

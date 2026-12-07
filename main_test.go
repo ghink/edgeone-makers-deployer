@@ -99,6 +99,45 @@ func TestPackagingAndCancellation(t *testing.T) {
 	}
 }
 
+// 验证普通目录和 .edgeone 产物保留完整的 UTF-8 路径字节。
+func TestPackageUnicodePaths(t *testing.T) {
+	const asset = "图集/三太子蓝龙 #U4e09.png"
+	for _, prefix := range []string{"站点", "站点/.edgeone"} {
+		t.Run(prefix, func(t *testing.T) {
+			o := testOptions(t)
+			o.Path = filepath.Join(t.TempDir(), filepath.FromSlash(prefix))
+			file := filepath.Join(o.Path, filepath.FromSlash(asset))
+			if err := os.MkdirAll(filepath.Dir(file), 0700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(file, []byte("asset"), 0600); err != nil {
+				t.Fatal(err)
+			}
+
+			p, cleanup, err := newDeployer(o, io.Discard).prepare(t.Context())
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer cleanup()
+			r, err := zip.OpenReader(p)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer r.Close()
+			if len(r.File) != 1 {
+				t.Fatalf("got %d entries, want 1", len(r.File))
+			}
+			f := r.File[0]
+			if want := prefix + "/" + asset; f.Name != want {
+				t.Fatalf("entry name %q, want %q", f.Name, want)
+			}
+			if f.Flags&(1<<11) != 0 {
+				t.Fatalf("entry %q has the ZIP UTF-8 flag set", f.Name)
+			}
+		})
+	}
+}
+
 // 验证不安全归档路径与重复条目的拒绝行为
 func TestRejectUnsafeZIP(t *testing.T) {
 	for _, names := range [][]string{{"../x"}, {"/x"}, {"a\\b"}, {"a", "./a"}} {

@@ -23,7 +23,7 @@
 
 ## 构建与使用
 
-需要 Go 1.27.3 或更高版本。
+需要 Go 1.27.4 或更高版本。
 
 ```sh
 go build -trimpath -o edgeone-makers-deployer .
@@ -109,6 +109,8 @@ Token 按以下顺序读取：命令参数、`EDGEONE_PAGES_API_TOKEN`、`EDGEON
 此工具用于上传已有构建产物，**不会运行前端 build、安装业务依赖、生成 Functions、同步 .env 或调用 Node 构建器**。官方 CLI 在不传路径时会自动构建，本工具则直接上传当前目录。请先在 CI 中完成构建，再传入 `dist`、`out`、`.edgeone` 或 ZIP。
 
 普通目录沿用官方 CLI 的目录前缀打包方式，例如 `dist/index.html`。`.edgeone` 目录保留 `项目名/.edgeone/…` 布局，并加入同级的 `edgeone.json`。已有 ZIP 会原样上传，调用方需确保归档布局正确。
+
+从目录部署时，工具会保留中文目录名和文件名的 UTF-8 字节，兼容在 `C` 语言环境下解压的 Info-ZIP。如果使用已有 ZIP 部署后出现 `#U4e09` 这类文件名，可以直接用保留中文原名的构建目录重新部署。
 
 打包目录时，工具会忽略 `.git`、`.cache`、`.DS_Store`、`*.log` 和 `*.tmp`。普通目录还会忽略 `node_modules`、`.edgeone`、`.env` 和 `.env.*`；直接上传 `.edgeone` 时，则保留运行所需的 `node_modules`。
 

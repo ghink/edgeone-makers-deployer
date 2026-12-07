@@ -1,11 +1,11 @@
 module edgeone-makers-deployer
 
-go 1.27.3
+go 1.27.4
 
 require (
 	github.com/spf13/cobra v1.10.2
-	github.com/spf13/pflag v1.0.10
-	github.com/tencentyun/cos-go-sdk-v5 v0.7.76
+	github.com/spf13/pflag v1.1.0
+	github.com/tencentyun/cos-go-sdk-v5 v0.7.77
 )
 
 require (
